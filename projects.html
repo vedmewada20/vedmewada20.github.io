@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Projects by Ved Suthar - Gen AI chatbot with LangChain and Google Gemini, and a FastAPI chatbot API in progress.">
+  <title>Projects | Ved Suthar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;700;800&family=Noto+Sans+Gujarati:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+/* ===== Theme: Midnight Navy + Coral + Sun + Teal on Cream ===== */
+:root {
+  --navy: #0d1b2a;
+  --navy-2: #1d3150;
+  --cream: #f7f1e5;
+  --paper: #fffdf8;
+  --coral: #ff6b57;
+  --sun: #ffc94d;
+  --teal: #17a398;
+  --teal-ink: #0e7a70;
+  --mute: #5d6878;
+  --radius: 24px;
+  --shadow: 6px 6px 0 var(--navy);
+  --display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Manrope", "Noto Sans Gujarati", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--cream);
+  color: var(--navy);
+  font-family: var(--body);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+.wrap { width: min(1180px, 92%); margin: 0 auto; position: relative; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; letter-spacing: -0.02em; }
+
+/* ===== Navigation ===== */
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(247, 241, 229, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 2px solid var(--navy);
+}
+.nav .wrap {
+  height: 74px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--display); font-weight: 800; font-size: 1.25rem;
+  text-decoration: none;
+}
+.brand::before {
+  content: ""; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--coral); box-shadow: 0 0 0 3px var(--navy);
+}
+.nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.nav a.link {
+  text-decoration: none; font-weight: 700;
+  padding: 9px 16px; border-radius: 999px;
+  transition: background 0.2s, color 0.2s;
+}
+.nav a.link:hover { background: var(--sun); }
+.nav a.link.active { background: var(--navy); color: var(--cream); }
+
+/* ===== Type and shared bits ===== */
+.chip {
+  display: inline-block;
+  background: var(--sun); color: var(--navy);
+  border: 2px solid var(--navy); border-radius: 999px;
+  padding: 6px 16px; margin-bottom: 26px;
+  font-size: 0.8rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.chip.dark { background: var(--navy); color: var(--cream); }
+.hl {
+  background: linear-gradient(transparent 60%, var(--coral) 60%, var(--coral) 92%, transparent 92%);
+  padding: 0 0.06em;
+}
+.sec-title { font-size: clamp(2.5rem, 6.5vw, 5rem); margin-bottom: 52px; }
+.lead { max-width: 540px; color: var(--mute); font-size: 1.1rem; margin-bottom: 38px; }
+.section { padding: 110px 0; }
+.section.tight { padding-top: 20px; }
+.page-head { padding: 80px 0 40px; }
+.page-head .sec-title { margin-bottom: 0; }
+
+/* ===== Buttons ===== */
+.buttons { display: flex; flex-wrap: wrap; gap: 18px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 15px 26px;
+  border: 2px solid var(--navy); border-radius: 999px;
+  background: var(--paper); color: var(--navy);
+  font: inherit; font-weight: 800; text-decoration: none; cursor: pointer;
+  box-shadow: 4px 4px 0 var(--navy);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--navy); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--navy); }
+.btn.coral { background: var(--coral); }
+.btn.navy { background: var(--navy); color: var(--cream); }
+
+/* ===== Hero ===== */
+.hero { position: relative; padding: 70px 0 100px; overflow: hidden; }
+.hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 64px; align-items: center; }
+.hero h1 { font-size: clamp(3rem, 8vw, 6.4rem); margin-bottom: 20px; }
+.role {
+  font-family: var(--display); font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+  font-weight: 700; color: var(--teal-ink); margin-bottom: 18px;
+}
+.blob { position: absolute; border-radius: 50%; z-index: -1; }
+.blob.b1 { width: 420px; height: 420px; right: -140px; top: -120px; background: var(--sun); opacity: 0.6; }
+.blob.b2 { width: 240px; height: 240px; left: -100px; bottom: 30px; background: var(--teal); opacity: 0.25; }
+
+/* ===== Photos ===== */
+.photo-card { position: relative; }
+.photo-card::before {
+  content: ""; position: absolute;
+  inset: 22px -18px -18px 22px;
+  background: var(--coral);
+  border: 2px solid var(--navy); border-radius: 36px;
+  transform: rotate(4deg);
+}
+.photo-card.teal::before { background: var(--teal); }
+.frame {
+  position: relative; z-index: 1;
+  overflow: hidden;
+  border: 2px solid var(--navy); border-radius: 36px;
+  background: var(--navy-2);
+  aspect-ratio: 4 / 5;
+  box-shadow: var(--shadow);
+}
+.frame img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 30%;
+  transition: transform 0.6s ease;
+}
+.frame:hover img { transform: scale(1.04); }
+.frame span {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-weight: 800; font-size: 5rem; color: var(--cream);
+}
+.frame.arch { aspect-ratio: 3 / 4; border-radius: 240px 240px 36px 36px; }
+.frame.arch img { object-position: 50% 15%; }
+.sticker {
+  position: absolute; z-index: 2; left: -26px; bottom: 40px;
+  width: 124px; height: 124px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--teal); color: var(--cream);
+  border: 2px solid var(--navy); box-shadow: var(--shadow);
+  font-family: var(--display); font-weight: 800; font-size: 0.95rem;
+  line-height: 1.1; text-align: center;
+  transform: rotate(-10deg);
+}
+
+/* ===== Marquee ===== */
+.marquee {
+  background: var(--coral);
+  border-top: 2px solid var(--navy); border-bottom: 2px solid var(--navy);
+  overflow: hidden; white-space: nowrap;
+  padding: 16px 0;
+}
+.marquee-track { display: flex; width: max-content; animation: marquee 26s linear infinite; }
+.marquee-group { display: flex; flex-shrink: 0; }
+.marquee-group span {
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(1.3rem, 3vw, 2rem); text-transform: uppercase;
+  padding: 0 26px; color: var(--navy);
+}
+.marquee-group span.o { color: transparent; -webkit-text-stroke: 1.5px var(--navy); }
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ===== Home teaser cards ===== */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.card {
+  display: flex; flex-direction: column; gap: 14px;
+  min-height: 300px; padding: 36px;
+  border: 2px solid var(--navy); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover { transform: translate(-4px, -4px); box-shadow: 10px 10px 0 var(--navy); }
+.card.c-sun { background: var(--sun); }
+.card.c-teal { background: var(--teal); color: var(--cream); }
+.card.c-navy { background: var(--navy); color: var(--cream); }
+.card .n { font-family: var(--display); font-size: 3.2rem; font-weight: 800; line-height: 1; }
+.card h3 { font-size: 1.5rem; }
+.card p { opacity: 0.88; }
+.card .go { margin-top: auto; font-weight: 800; }
+
+/* ===== About ===== */
+.about-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 72px; align-items: center; }
+.about-text p { margin-bottom: 18px; font-size: 1.08rem; }
+.about-text .gu { font-weight: 800; font-size: 1.6rem; color: var(--coral); margin-bottom: 14px; }
+.about-text .buttons { margin-top: 34px; }
+
+/* ===== Skills ===== */
+.skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.skill {
+  background: var(--paper);
+  border: 2px solid var(--navy); border-radius: var(--radius);
+  padding: 30px; box-shadow: var(--shadow);
+}
+.skill h3 { font-size: 1.3rem; margin-bottom: 18px; }
+.tags { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+.tag {
+  border: 2px solid var(--navy); border-radius: 999px;
+  padding: 6px 14px; font-size: 0.88rem; font-weight: 700;
+  background: var(--cream);
+}
+.tag.sun { background: var(--sun); }
+.tag.coral { background: var(--coral); }
+.tag.teal { background: var(--teal); color: var(--cream); }
+.tag.dashed { border-style: dashed; background: transparent; }
+
+/* ===== Projects ===== */
+.proj-section { padding: 60px 0 110px; }
+.proj-list { display: grid; gap: 28px; }
+.proj {
+  display: grid; grid-template-columns: 90px 1fr auto;
+  gap: 28px; align-items: center;
+  padding: 36px;
+  border: 2px solid var(--navy); border-radius: var(--radius);
+  background: var(--paper); box-shadow: var(--shadow);
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+a.proj:hover { transform: translate(-4px, -4px); box-shadow: 10px 10px 0 var(--navy); }
+.proj .num {
+  width: 80px; height: 80px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--navy); background: var(--sun);
+  font-family: var(--display); font-weight: 800; font-size: 1.6rem;
+}
+.proj:nth-child(2) .num { background: var(--teal); color: var(--cream); }
+.proj h3 { font-size: clamp(1.5rem, 3vw, 2.2rem); margin-bottom: 10px; }
+.proj p { color: var(--mute); max-width: 680px; }
+.proj .tags { margin-top: 18px; }
+.proj .arrow { font-family: var(--display); font-size: 2.4rem; font-weight: 800; }
+.more { margin-top: 40px; font-weight: 700; color: var(--mute); }
+
+/* ===== Connect (bottom of every public page) ===== */
+.connect {
+  background: var(--navy); color: var(--cream);
+  padding: 110px 0 100px;
+  border-radius: 56px 56px 0 0;
+}
+.connect .chip { background: var(--coral); }
+.connect .sec-title { color: var(--cream); }
+.connect .hl {
+  background: linear-gradient(transparent 60%, var(--sun) 60%, var(--sun) 92%, transparent 92%);
+  color: var(--navy);
+}
+.connect .lead { color: #c3ccd9; }
+.connect .btn {
+  background: var(--sun); color: var(--navy);
+  border-color: var(--cream); box-shadow: 4px 4px 0 var(--cream);
+}
+.connect .btn:hover { box-shadow: 6px 6px 0 var(--cream); }
+.connect .btn.ghost { background: transparent; color: var(--cream); box-shadow: none; }
+.connect .btn.ghost:hover { background: var(--cream); color: var(--navy); transform: none; box-shadow: none; }
+
+/* ===== Footer ===== */
+.foot { background: var(--navy); color: #9aa6b8; padding: 0 0 28px; font-size: 0.9rem; }
+.foot .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.foot a { color: var(--cream); }
+
+/* ===== Entrance animation (wrappers only, so button hover still works) ===== */
+.rise { animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.rise.d1 { animation-delay: 0.1s; }
+.rise.d2 { animation-delay: 0.25s; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ===== Owner dashboard (stats.html, not linked from the site) ===== */
+.panel {
+  background: var(--paper);
+  border: 2px solid var(--navy); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px; margin-bottom: 30px;
+}
+.panel h3 { font-size: 1.3rem; margin-bottom: 16px; }
+.key-form { display: flex; flex-wrap: wrap; gap: 12px; }
+.key-form input {
+  flex: 1; min-width: 220px;
+  padding: 14px 20px;
+  border: 2px solid var(--navy); border-radius: 999px;
+  background: var(--cream); color: var(--navy);
+  font: inherit;
+}
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.msg { margin-top: 16px; font-weight: 700; color: var(--coral); min-height: 1.4em; }
+.updated { margin-top: 6px; font-size: 0.85rem; color: var(--mute); }
+
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-bottom: 30px; }
+.stat {
+  border: 2px solid var(--navy); border-radius: var(--radius);
+  padding: 26px; box-shadow: var(--shadow);
+  background: var(--paper);
+}
+.stat .label { font-weight: 800; font-size: 0.95rem; margin-bottom: 10px; }
+.stat .big { font-family: var(--display); font-size: 3rem; font-weight: 800; line-height: 1; }
+.stat .pct { font-weight: 700; margin-top: 8px; opacity: 0.8; }
+.stat .sub {
+  display: flex; flex-direction: column; gap: 6px;
+  margin-top: 12px; font-size: 0.92rem; font-weight: 700;
+}
+.stat.s-navy { background: var(--navy); color: var(--cream); }
+.stat.s-sun { background: var(--sun); }
+.stat.s-teal { background: var(--teal); color: var(--cream); }
+.stat.s-coral { background: var(--coral); }
+
+.bar {
+  display: flex; height: 40px; overflow: hidden;
+  border: 2px solid var(--navy); border-radius: 999px;
+  background: var(--cream); margin: 10px 0 16px;
+}
+.bar > div { height: 100%; transition: width 0.6s ease; }
+.seg-full { background: var(--teal); }
+.seg-partial { background: var(--sun); }
+.seg-glance { background: var(--coral); }
+.legend { display: flex; flex-wrap: wrap; gap: 20px; font-weight: 700; font-size: 0.95rem; }
+.legend span { display: flex; align-items: center; gap: 8px; }
+.legend i {
+  display: inline-block; width: 16px; height: 16px;
+  border-radius: 50%; border: 2px solid var(--navy);
+}
+.k-full { background: var(--teal); }
+.k-partial { background: var(--sun); }
+.k-glance { background: var(--coral); }
+
+.table-wrap { overflow-x: auto; border: 2px solid var(--navy); border-radius: 16px; }
+table { width: 100%; border-collapse: collapse; background: var(--paper); }
+th, td { padding: 14px 16px; text-align: left; border-bottom: 2px solid var(--navy); }
+th { background: var(--navy); color: var(--cream); font-weight: 800; }
+tr:last-child td { border-bottom: none; }
+.explain { list-style: none; display: grid; gap: 10px; }
+.explain li { font-weight: 500; }
+.explain b { font-weight: 800; }
+
+/* ===== Responsive ===== */
+@media (max-width: 960px) {
+  .hero-grid, .about-grid { grid-template-columns: 1fr; gap: 56px; }
+  .hero { padding: 40px 0 72px; }
+  .cards, .skills-grid { grid-template-columns: 1fr; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .section { padding: 72px 0; }
+  .proj { grid-template-columns: 1fr auto; }
+  .proj .num { display: none; }
+  .sticker { left: -6px; }
+  .connect { border-radius: 36px 36px 0 0; padding: 72px 0; }
+}
+
+@media (max-width: 560px) {
+  .nav .wrap { height: auto; padding: 14px 0; flex-direction: column; align-items: flex-start; }
+  .nav a.link { padding: 6px 12px; font-size: 0.9rem; }
+  .stat-grid { grid-template-columns: 1fr; }
+  .frame { box-shadow: 8px 8px 0 var(--navy); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+</style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="wrap">
+      <a href="index.html" class="brand">Ved Suthar</a>
+      <ul>
+        <li><a class="link" href="index.html">Home</a></li>
+        <li><a class="link" href="about.html">About</a></li>
+        <li><a class="link active" href="projects.html">Projects</a></li>
+        <li><a class="link" href="#connect">Connect</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="page-head">
+    <div class="wrap rise">
+      <span class="chip">Projects</span>
+      <h1 class="sec-title">Selected <span class="hl">work</span></h1>
+    </div>
+  </header>
+
+  <section class="proj-section">
+    <div class="wrap proj-list">
+
+      <!-- Replace this link with your exact repo URL, e.g. https://github.com/vedmewada20/your-repo-name -->
+      <a class="proj" href="https://github.com/vedmewada20" target="_blank" rel="noopener">
+        <span class="num">01</span>
+        <div>
+          <h3>Gen AI Terminal Chatbot</h3>
+          <p>A command-line chatbot built with LangChain's init_chat_model. I started with Cohere, moved it to Google Gemini, and debugged real API problems such as unavailable models and high-demand errors.</p>
+          <ul class="tags">
+            <li class="tag sun">Python</li>
+            <li class="tag sun">LangChain</li>
+            <li class="tag sun">Google Gemini</li>
+            <li class="tag">Version 1</li>
+          </ul>
+        </div>
+        <span class="arrow">&rarr;</span>
+      </a>
+
+      <div class="proj">
+        <span class="num">02</span>
+        <div>
+          <h3>FastAPI Chatbot API</h3>
+          <p>Next step: serve the chatbot through a FastAPI endpoint, using Pydantic models to validate requests and responses.</p>
+          <ul class="tags">
+            <li class="tag teal">FastAPI</li>
+            <li class="tag teal">Pydantic</li>
+            <li class="tag coral">Gen AI</li>
+            <li class="tag dashed">In progress</li>
+          </ul>
+        </div>
+        <span class="arrow"></span>
+      </div>
+
+      <!-- To add a project, copy one <a class="proj"> block above and edit it. -->
+      <p class="more">More projects are on the way as I finish them.</p>
+    </div>
+  </section>
+
+  <section class="connect" id="connect">
+    <div class="wrap">
+      <span class="chip">Let's connect</span>
+      <h2 class="sec-title">Say <span class="hl">hi.</span></h2>
+      <p class="lead">I'm open to internship and junior AI developer roles. Connect with me on LinkedIn, check my code on GitHub, or send me an email.</p>
+      <div class="buttons">
+        <a class="btn" href="https://www.linkedin.com/in/ved-suthar-474351283/" target="_blank" rel="noopener">Connect on LinkedIn &rarr;</a>
+        <a class="btn ghost" href="https://github.com/vedmewada20" target="_blank" rel="noopener">GitHub &rarr;</a>
+        <!-- Replace the email below with your real address -->
+        <a class="btn ghost" href="mailto:your-email@example.com">Email me &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>&copy; 2026 Ved Suthar</span>
+      <a href="#">Back to top &uarr;</a>
+    </div>
+  </footer>
+
+  <script>
+// Anonymous visit tracker. One record is sent per page view.
+// Visitors see nothing on the page; only the owner dashboard (stats.html) shows the results.
+(function () {
+  var ENDPOINT = 'PASTE_APPS_SCRIPT_URL_HERE';
+  if (ENDPOINT.indexOf('PASTE_') === 0) return;
+
+  // Owner's own browser is excluded (set via the "mark me" button on stats.html)
+  try { if (localStorage.getItem('ved_owner')) return; } catch (e) {}
+
+  var visitorId = 'anon';
+  try {
+    visitorId = localStorage.getItem('ved_vid');
+    if (!visitorId) {
+      visitorId = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem('ved_vid', visitorId);
+    }
+  } catch (e) {}
+
+  var page = location.pathname.split('/').pop() || 'index.html';
+  var start = Date.now();
+  var maxSeen = 0;
+  var sent = false;
+
+  // Share of the page that has been on screen so far (100 = reached the bottom)
+  function track() {
+    var height = document.documentElement.scrollHeight;
+    var seen = Math.round(((window.scrollY + window.innerHeight) / height) * 100);
+    if (seen > 100) seen = 100;
+    if (seen > maxSeen) maxSeen = seen;
+  }
+
+  window.addEventListener('scroll', track, { passive: true });
+  window.addEventListener('resize', track);
+  window.addEventListener('load', track);
+  track();
+
+  function send() {
+    if (sent) return;
+    sent = true;
+    track();
+    var body = JSON.stringify({
+      visitorId: visitorId,
+      page: page,
+      maxScroll: maxSeen,
+      seconds: Math.round((Date.now() - start) / 1000)
+    });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(ENDPOINT, body);
+    } else {
+      fetch(ENDPOINT, { method: 'POST', body: body, mode: 'no-cors', keepalive: true });
+    }
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') send();
+  });
+  window.addEventListener('pagehide', send);
+})();
+
+</script>
+</body>
+</html>
